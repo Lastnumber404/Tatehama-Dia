@@ -11,7 +11,7 @@
 <meta property="og:description" content="館浜電鉄の各駅時刻表。TRAIN CREW（トレインクルー）のファンサイトです。駅ごとの上り・下り時刻を確認できます。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="logo.png">
-<link rel="canonical" href="">
+<link rel="canonical" href="https://lastnumber404.github.io/Tatehama-Dia/">
 <!-- @LastNumber_404 -->
 <style>
   :root {
@@ -45,6 +45,148 @@
   .pass-time { color: #999; }
   .footnote { font-size: 0.75rem; font-weight: normal; color: #666; display: block; margin-top: 2px; }
   .pass-note { font-size: 0.75rem; color: #999; margin-left: 4px; }
+
+  /* モード切替タブ */
+  .mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mode-tab {
+    flex: 1; padding: 12px 16px; font-size: 1rem; font-weight: 600;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+    text-align: center;
+  }
+  .mode-tab:hover { background: #f0f4fa; color: var(--text); }
+  .mode-tab.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    box-shadow: 0 2px 6px rgba(26,115,232,.22);
+  }
+
+  /* 乗換案内フォーム */
+  .route-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; margin-bottom: 12px; }
+  .field-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field-group label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+  .field-group select, .field-group input[type="time"] {
+    width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; font: inherit; color: var(--text);
+  }
+  .swap-btn {
+    padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: #f8f9fa; color: var(--text); font-weight: 700; font-size: 1rem;
+    line-height: 1.2; cursor: pointer;
+  }
+  .swap-btn:hover { background: #e8f0fe; border-color: var(--primary); color: var(--primary); }
+
+  .time-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .time-input-wrap { display: flex; gap: 6px; align-items: center; }
+  .time-input-wrap input[type="time"] {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit; background: #fff;
+  }
+  .seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff; }
+  .seg-btn {
+    border: none; border-right: 1px solid var(--border); border-radius: 0;
+    padding: 7px 12px; font-size: 0.9rem; background: #fff; color: var(--text); cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+  .route-options { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; font-size: 0.9rem; color: var(--text); }
+  .route-options label.chk { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+  .route-options select { padding: 5px 8px; font-size: 0.88rem; }
+
+  .btn-primary {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    font-weight: 600; padding: 10px 22px; font-size: 1rem;
+  }
+  .btn-primary:hover { background: #1557b0; border-color: #1557b0; }
+  .btn-subtle { background: #f8f9fa; color: var(--text); padding: 7px 12px; font-size: 0.88rem; }
+  .btn-subtle:hover { background: #eef1f5; }
+
+  /* 経路結果 */
+  .route-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+  }
+  .route-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .route-item-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    flex-wrap: wrap; gap: 8px; padding-bottom: 12px; margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .route-times { font-size: 1.25rem; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
+  .route-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+  .route-meta strong { color: var(--text); }
+  .route-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .route-badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 600;
+  }
+  .badge-fast { background: #e8f0fe; color: #1967d2; }
+  .badge-easy { background: #e6f4ea; color: #137333; }
+  .badge-direct { background: #fef7e0; color: #b06000; }
+
+  /* タイムライン */
+  .route-timeline { display: flex; flex-direction: column; gap: 0; }
+  .rt-station {
+    display: flex; align-items: center; gap: 10px; padding: 4px 0;
+  }
+  .rt-dot {
+    width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--primary);
+    background: #fff; flex-shrink: 0;
+  }
+  .rt-dot.terminal { background: var(--primary); }
+  .rt-dot.transfer { border-color: #e37400; background: #fff; }
+  .rt-dot.through { border-color: #137333; background: #e6f4ea; }
+  .rt-time { font-weight: 700; min-width: 52px; font-variant-numeric: tabular-nums; }
+  .rt-st-name { font-weight: 600; font-size: 1rem; }
+  .rt-st-sub { font-size: 0.82rem; color: var(--muted); }
+
+  .rt-leg {
+    margin-left: 5px; padding: 10px 0 10px 16px;
+    border-left: 3px solid #cbd5e1;
+  }
+  .rt-leg-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;
+  }
+  .rt-leg-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rt-leg-info { font-size: 0.88rem; color: var(--muted); margin-top: 6px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .rt-leg-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .rt-mini-btn {
+    padding: 3px 9px; font-size: 0.8rem; border-radius: 6px;
+    border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer;
+  }
+  .rt-mini-btn:hover { background: #e8f0fe; border-color: var(--primary); color: var(--primary); }
+  .rt-stops-list {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1;
+    font-size: 0.84rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px;
+  }
+  .rt-stop-row { display: flex; gap: 10px; }
+  .rt-stop-row span:first-child { min-width: 48px; font-variant-numeric: tabular-nums; color: var(--text); }
+
+  .rt-transfer-bar {
+    margin-left: 5px; padding: 6px 0 6px 16px;
+    border-left: 3px dashed #f59e0b;
+    font-size: 0.85rem; color: #b45309; font-weight: 600;
+  }
+  .rt-through-bar {
+    margin-left: 5px; padding: 6px 0 6px 16px;
+    border-left: 3px solid #16a34a;
+    font-size: 0.85rem; color: #15803d; font-weight: 600;
+  }
+
+  .route-notice {
+    padding: 12px 14px; border-radius: 8px; background: #fff8e1;
+    border: 1px solid #ffe082; color: #795548; font-size: 0.92rem;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 10px; }
+    .route-grid { grid-template-columns: 1fr; }
+    .swap-btn { justify-self: center; transform: rotate(90deg); }
+    .route-times { font-size: 1.1rem; }
+  }
 </style>
 </head>
 <body>
@@ -52,7 +194,7 @@
   <div style="text-align: center; margin-bottom: 16px;">
     <p style="margin: 0 0 8px; font-size: 1.1rem; font-weight: 600; color: var(--text);">公式ホームページはこちら</p>
     <a href="https://acty-soft.com/traincrew/index.html" target="_blank" rel="noopener noreferrer">
-      <img src="logo.png" alt="TRAIN CREW START YOUR TRAIN" style="max-width: 100%; height: auto; max-height: 120px; cursor: pointer;">
+      <img src="logo.png" alt="TRAIN CREW START YOUR TRAIN" style="max-width: 100%; height: auto; max-height: 120px; cursor: pointer;" onerror="this.style.display='none'">
     </a>
     <p style="margin: 16px 0 8px; font-size: 1.1rem; font-weight: 600;">
       <a href="https://lastnumber404.github.io/Tatehama-random/" target="_blank" rel="noopener noreferrer" style="color: var(--text); text-decoration: none;">行路設定機はこちら</a>
@@ -71,6 +213,72 @@
         <select id="diaSelect"></select>
         <span id="rosenName" class="muted"></span>
       </div>
+      <div class="flex" style="margin-top: 12px;">
+        <label>列車番号検索:</label>
+        <input type="text" id="searchInput" placeholder="例: 1234, 568B" style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); min-width: 180px;">
+        <button id="searchBtn" style="background: var(--primary); color: #fff; border-color: var(--primary);">検索</button>
+        <button id="clearSearchBtn">クリア</button>
+      </div>
+    </div>
+    <div class="mode-tabs" role="tablist" aria-label="表示モード">
+      <button id="tabRoute" class="mode-tab active" role="tab" aria-selected="true">乗換案内</button>
+      <button id="tabStation" class="mode-tab" role="tab" aria-selected="false">各駅時刻表</button>
+    </div>
+    <div id="routeSection">
+      <div class="card" id="routeCard">
+        <h2 style="margin:0 0 12px; font-size:1.2rem;">乗換案内</h2>
+        <div class="route-grid">
+          <div class="field-group">
+            <label for="fromStation">出発駅</label>
+            <select id="fromStation"></select>
+          </div>
+          <button id="swapStationBtn" class="swap-btn" type="button" title="出発駅と到着駅を入れ替え" aria-label="出発駅と到着駅を入れ替え">⇄</button>
+          <div class="field-group">
+            <label for="toStation">到着駅</label>
+            <select id="toStation"></select>
+          </div>
+        </div>
+        <div class="time-row">
+          <div class="time-input-wrap">
+            <input type="time" id="routeTime" value="08:00" aria-label="指定時刻">
+            <button id="routeNowBtn" class="btn-subtle" type="button">現在時刻</button>
+          </div>
+          <div class="seg-group" id="routeModeGroup" role="group" aria-label="時刻指定方法">
+            <button type="button" class="seg-btn active" data-mode="depart">出発</button>
+            <button type="button" class="seg-btn" data-mode="arrive">到着</button>
+            <button type="button" class="seg-btn" data-mode="first">始発</button>
+            <button type="button" class="seg-btn" data-mode="last">終電</button>
+          </div>
+        </div>
+        <div class="route-options">
+          <label class="flex" style="gap:6px;">
+            <span>乗換余裕:</span>
+            <select id="transferMargin">
+              <option value="1">1分</option>
+              <option value="2" selected>2分</option>
+              <option value="3">3分</option>
+              <option value="5">5分</option>
+            </select>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="useLimitedExpress" checked>
+            <span>特急を使う</span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="onlyImplemented">
+            <span>実装済み列車(☆)のみ</span>
+          </label>
+        </div>
+        <div class="flex">
+          <button id="routeSearchBtn" class="btn-primary" type="button">経路を検索</button>
+          <span id="routeStatusHint" class="muted"></span>
+        </div>
+      </div>
+      <div id="routeResultWrap"></div>
+    </div>
+    <div class="card hidden" id="searchResultCard">
+      <h2 style="margin:0 0 12px; font-size:1.2rem;">検索結果</h2>
+      <div id="searchResults"></div>
     </div>
     <div class="card" id="stationCard">
       <h2 style="margin:0 0 12px; font-size:1.2rem;">駅一覧</h2>
@@ -383,9 +591,16 @@ function renderMain() {
     opt.textContent = dia.name || `ダイヤ${i+1}`;
     sel.appendChild(opt);
   });
-  sel.onchange = () => { state.currentDia = parseInt(sel.value); renderStations(); };
+  sel.onchange = () => {
+    state.currentDia = parseInt(sel.value);
+    renderStations();
+    initRouteControls(true);
+    switchMode(state.activeMode || 'route');
+  };
   state.currentDia = 0;
   renderStations();
+  initRouteControls(false);
+  switchMode('route');
 }
 
 function renderStations() {
@@ -400,12 +615,89 @@ function renderStations() {
   });
   $('stationView').classList.add('hidden');
   $('stationCard').classList.remove('hidden');
+  $('searchResultCard').classList.add('hidden');
 }
+
+function searchTrains() {
+  const query = $('searchInput').value.trim();
+  if (!query || !state.data) return;
+
+  const dia = state.data.dias[state.currentDia];
+  const types = state.data.types;
+  const results = [];
+
+  ['kudari', 'nobori'].forEach(dirKey => {
+    const dir = dirKey === 'nobori' ? 'up' : 'down';
+    const trains = dia[dirKey] || [];
+    trains.forEach(t => {
+      if ((t.number || '').toLowerCase().includes(query.toLowerCase())) {
+        results.push({ train: t, dir, dirKey });
+      }
+    });
+  });
+
+  const container = $('searchResults');
+  if (!results.length) {
+    container.innerHTML = '<p class="muted">該当する列車が見つかりません</p>';
+  } else {
+    let html = `<p class="muted">${results.length}件見つかりました</p>`;
+    html += `<table class="timetable"><thead><tr><th>列車番号</th><th>種別</th><th>列車名</th><th>方向</th><th>操作</th></tr></thead><tbody>`;
+    results.forEach((r, i) => {
+      const t = r.train;
+      const typeInfo = getTypeInfo(t.type, types);
+      const dirLabel = r.dir === 'up' ? '上り' : '下り';
+      html += `<tr>
+        <td>${t.number || '–'}</td>
+        <td><span class="type-badge" style="background:${typeInfo.color}">${typeInfo.name}</span></td>
+        <td>${t.name || '–'}</td>
+        <td>${dirLabel}</td>
+        <td><button class="search-detail-btn" data-idx="${i}" style="padding: 4px 10px;">詳細</button></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+
+    document.querySelectorAll('.search-detail-btn').forEach(btn => {
+      btn.onclick = () => {
+        const r = results[parseInt(btn.dataset.idx)];
+        state.returnTarget = 'search';
+        $('stationTitle').textContent = '列車詳細';
+        $('btnUp').classList.add('hidden');
+        $('btnDown').classList.add('hidden');
+        $('btnBack').textContent = '検索結果へ戻る';
+        $('timetableWrap').innerHTML = '';
+        $('searchResultCard').classList.add('hidden');
+        $('routeSection').classList.add('hidden');
+        $('stationView').classList.remove('hidden');
+        $('stationCard').classList.add('hidden');
+        showTrainDetail(r.train, r.dir);
+      };
+    });
+  }
+  $('searchResultCard').classList.remove('hidden');
+  $('routeSection').classList.add('hidden');
+  $('stationCard').classList.add('hidden');
+  $('stationView').classList.add('hidden');
+}
+
+$('searchBtn').onclick = searchTrains;
+$('clearSearchBtn').onclick = () => {
+  $('searchInput').value = '';
+  $('searchResultCard').classList.add('hidden');
+  switchMode(state.activeMode || 'route');
+};
+$('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchTrains();
+});
 
 function showStation(idx) {
   state.currentStation = idx;
+  state.returnTarget = 'station';
   const st = state.data.stations[idx];
   $('stationTitle').textContent = st.name + '駅';
+  $('btnUp').classList.remove('hidden');
+  $('btnDown').classList.remove('hidden');
+  $('btnBack').textContent = '駅一覧へ戻る';
   $('stationView').classList.remove('hidden');
   $('stationCard').classList.add('hidden');
   $('timetableWrap').innerHTML = '';
@@ -419,8 +711,14 @@ $('btnUp').onclick = () => showTimetable('up');
 $('btnDown').onclick = () => showTimetable('down');
 $('btnBack').onclick = () => {
   $('stationView').classList.add('hidden');
-  $('stationCard').classList.remove('hidden');
   $('detailPanel').classList.add('hidden');
+  if (state.returnTarget === 'route') {
+    $('routeSection').classList.remove('hidden');
+  } else if (state.returnTarget === 'search') {
+    $('searchResultCard').classList.remove('hidden');
+  } else {
+    $('stationCard').classList.remove('hidden');
+  }
 };
 
 function showTimetable(dir) {
@@ -599,6 +897,875 @@ function showTrainDetail(train, dir) {
   $('detailPanel').innerHTML = html;
   $('detailPanel').classList.remove('hidden');
   $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+
+// =========================================================
+// 乗換案内 (Transit Routing Engine & UI)
+// =========================================================
+const routeState = {
+  mode: 'depart', // 'depart' | 'arrive' | 'first' | 'last'
+  lastRoutes: [],
+  cachedDiaIdx: -1,
+  cachedIndex: null
+};
+
+const DAY_START_SEC = 4 * 3600; // 04:00 を運行日の境界とする（00:00〜03:59は翌24:00〜27:59扱い）
+
+function isPassengerStation(st) {
+  if (!st || !st.name) return false;
+  return !st.name.includes('信号場') && !st.name.includes('検車区');
+}
+
+function isLimitedExpressType(typeName) {
+  return (typeName || '').includes('特');
+}
+
+function parseTimeSec(str) {
+  if (!str) return null;
+  const parts = String(str).split(':').map(x => parseInt(x, 10));
+  if (parts.length < 2 || isNaN(parts[0]) || isNaN(parts[1])) return null;
+  const h = parts[0], m = parts[1], s = parts[2] && !isNaN(parts[2]) ? parts[2] : 0;
+  let sec = h * 3600 + m * 60 + s;
+  if (sec < DAY_START_SEC) sec += 86400;
+  return sec;
+}
+
+function formatSecHM(sec) {
+  if (sec == null || !isFinite(sec)) return '–';
+  const totalMin = Math.floor(sec / 60);
+  const h = Math.floor(totalMin / 60) % 24;
+  const m = totalMin % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+function formatDurationMin(sec) {
+  const mins = Math.max(1, Math.round(sec / 60));
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m ? `${h}時間${m}分` : `${h}時間`;
+  }
+  return `${mins}分`;
+}
+
+function formatWaitMin(sec) {
+  const mins = Math.max(0, Math.floor(sec / 60));
+  return `${mins}分`;
+}
+
+function switchMode(mode) {
+  state.activeMode = mode;
+  $('searchResultCard').classList.add('hidden');
+  $('stationView').classList.add('hidden');
+  $('detailPanel').classList.add('hidden');
+  if (mode === 'route') {
+    $('tabRoute').classList.add('active');
+    $('tabRoute').setAttribute('aria-selected', 'true');
+    $('tabStation').classList.remove('active');
+    $('tabStation').setAttribute('aria-selected', 'false');
+    $('routeSection').classList.remove('hidden');
+    $('stationCard').classList.add('hidden');
+  } else {
+    $('tabStation').classList.add('active');
+    $('tabStation').setAttribute('aria-selected', 'true');
+    $('tabRoute').classList.remove('active');
+    $('tabRoute').setAttribute('aria-selected', 'false');
+    $('routeSection').classList.add('hidden');
+    $('stationCard').classList.remove('hidden');
+  }
+}
+
+$('tabRoute').onclick = () => switchMode('route');
+$('tabStation').onclick = () => switchMode('station');
+
+function buildTimetableIndex(diaIdx) {
+  if (routeState.cachedDiaIdx === diaIdx && routeState.cachedIndex) {
+    return routeState.cachedIndex;
+  }
+  const data = state.data;
+  const dia = data.dias[diaIdx];
+  const stations = data.stations;
+  const types = data.types;
+
+  const trips = [];
+  const trainObjToUid = new Map();
+
+  ['kudari', 'nobori'].forEach(dirKey => {
+    const dir = dirKey === 'nobori' ? 'up' : 'down';
+    const list = dia[dirKey] || [];
+    list.forEach((train, idx) => {
+      if (!isCommercial(train, types)) return;
+      const typeInfo = getTypeInfo(train.type, types);
+      const stops = [];
+      let prevDepSec = -1;
+      for (const s of (train.times || [])) {
+        if (s.mode !== 1) continue;
+        if (!isPassengerStation(stations[s.station])) continue;
+        const rawArr = s.arr || s.dep;
+        const rawDep = s.dep || s.arr;
+        if (!rawArr && !rawDep) continue;
+        let arrSec = parseTimeSec(rawArr);
+        let depSec = parseTimeSec(rawDep);
+        if (arrSec == null && depSec == null) continue;
+        if (arrSec == null) arrSec = depSec;
+        if (depSec == null) depSec = arrSec;
+        // データ上の微小な時刻逆転を補正して所要時間が負にならないようにする
+        if (prevDepSec >= 0 && arrSec < prevDepSec) arrSec = prevDepSec;
+        if (depSec < arrSec) depSec = arrSec;
+        prevDepSec = depSec;
+        stops.push({
+          station: s.station,
+          arrSec,
+          depSec,
+          arrText: formatTimeNoSec(rawArr),
+          depText: formatTimeNoSec(rawDep)
+        });
+      }
+      if (stops.length < 2) return;
+      const uid = `${dirKey}_${idx}`;
+      const trip = {
+        uid,
+        dir,
+        dirKey,
+        train,
+        typeInfo,
+        isLimited: isLimitedExpressType(typeInfo.name),
+        isImplemented: (typeInfo.name || '').includes('☆'),
+        dest: getDestination(train, dir),
+        stops,
+        stopIdxByStation: new Map(stops.map((st, i) => [st.station, i])),
+        throughNextUid: null,
+        throughPrevUid: null,
+        throughStation: null
+      };
+      trips.push(trip);
+      trainObjToUid.set(train, uid);
+    });
+  });
+
+  const tripByUid = new Map(trips.map(t => [t.uid, t]));
+
+  // 直通・種別変更（nextTrain）リンクを紐付け（savedData JSONではnextTrainは別オブジェクトとして展開されるため番号・方向・接続駅で照合）
+  trips.forEach(trip => {
+    const t = trip.train;
+    if (!t.nextTrain || t.changeStation == null) return;
+    if (!isPassengerStation(stations[t.changeStation])) return;
+    const nt = t.nextTrain;
+    const match = trips.find(cand =>
+      cand !== trip &&
+      cand.dir === trip.dir &&
+      (cand.train.number || '') === (nt.number || '') &&
+      cand.train.type === nt.type &&
+      cand.stopIdxByStation.has(t.changeStation) &&
+      trip.stopIdxByStation.has(t.changeStation)
+    );
+    if (match) {
+      const aStop = trip.stops[trip.stopIdxByStation.get(t.changeStation)];
+      const bStop = match.stops[match.stopIdxByStation.get(t.changeStation)];
+      if (bStop.depSec >= aStop.arrSec && (bStop.depSec - aStop.arrSec) <= 30 * 60) {
+        trip.throughNextUid = match.uid;
+        trip.throughStation = t.changeStation;
+        match.throughPrevUid = trip.uid;
+      }
+    }
+  });
+
+  // 駅ごとの発着トリップ索引を構築
+  const tripsAtStation = Array.from({ length: stations.length }, () => []);
+  trips.forEach(trip => {
+    trip.stops.forEach((st, stopPos) => {
+      tripsAtStation[st.station].push({ trip, stopPos });
+    });
+  });
+
+  const index = { trips, tripByUid, tripsAtStation, stationCount: stations.length };
+  routeState.cachedDiaIdx = diaIdx;
+  routeState.cachedIndex = index;
+  return index;
+}
+
+function makeLeg(trip, fromPos, toPos, isThroughContinuation = false) {
+  const board = trip.stops[fromPos];
+  const alight = trip.stops[toPos];
+  return {
+    trip,
+    fromPos,
+    toPos,
+    fromStation: board.station,
+    toStation: alight.station,
+    depSec: board.depSec,
+    arrSec: alight.arrSec,
+    depText: board.depText,
+    arrText: alight.arrText,
+    stopCount: toPos - fromPos,
+    stops: trip.stops.slice(fromPos, toPos + 1),
+    isThroughContinuation
+  };
+}
+
+function getAllowedTrips(index, opts) {
+  return index.trips.filter(t => {
+    if (!opts.useLimited && t.isLimited) return false;
+    if (opts.onlyImplemented && !t.isImplemented) return false;
+    return true;
+  });
+}
+
+// 1つの経路の乗換待ちを最小化（出発側レグを可能な限り遅い列車へ寄せて無駄な待ちを削減）
+function tightenRouteDepartures(route, allowedByStation, marginSec) {
+  if (!route || route.legs.length <= 1) return route;
+  const legs = route.legs.slice();
+  for (let i = legs.length - 2; i >= 0; i--) {
+    const cur = legs[i];
+    const next = legs[i + 1];
+    if (next.isThroughContinuation) continue; // 直通種別変更は維持
+    const maxArr = next.depSec - marginSec;
+    const minDep = i > 0
+      ? (cur.isThroughContinuation ? legs[i - 1].arrSec : legs[i - 1].arrSec + marginSec)
+      : cur.depSec;
+    if (cur.isThroughContinuation) continue;
+    let bestLeg = cur;
+    for (const item of (allowedByStation[cur.fromStation] || [])) {
+      const trip = item.trip;
+      const toPos = trip.stopIdxByStation.get(cur.toStation);
+      if (toPos == null || toPos <= item.stopPos) continue;
+      if (trip.uid === next.trip.uid) continue;
+      if (i > 0 && trip.uid === legs[i - 1].trip.uid) continue;
+      const depSec = trip.stops[item.stopPos].depSec;
+      const arrSec = trip.stops[toPos].arrSec;
+      if (depSec >= minDep && arrSec <= maxArr) {
+        if (depSec > bestLeg.depSec || (depSec === bestLeg.depSec && arrSec < bestLeg.arrSec)) {
+          bestLeg = makeLeg(trip, item.stopPos, toPos, false);
+        }
+      }
+    }
+    legs[i] = bestLeg;
+  }
+  return buildRouteSummary(legs);
+}
+
+function buildRouteSummary(legs) {
+  const depSec = legs[0].depSec;
+  const arrSec = legs[legs.length - 1].arrSec;
+  const transfers = legs.filter((l, i) => i > 0 && !l.isThroughContinuation).length;
+  const hasThrough = legs.some(l => l.isThroughContinuation);
+  const sig = legs.map(l => `${l.trip.uid}:${l.fromStation}-${l.toStation}`).join('|');
+  return {
+    legs,
+    depSec,
+    arrSec,
+    durationSec: Math.max(0, arrSec - depSec),
+    transfers,
+    hasThrough,
+    sig
+  };
+}
+
+// 前向きRAPTOR（出発時刻指定・始発）
+function runForwardRaptor(index, fromSt, toSt, startSec, opts) {
+  const N = index.stationCount;
+  const MAX_ROUNDS = 3; // 最大乗換3回
+  const marginSec = opts.marginSec;
+  const allowedSet = new Set(getAllowedTrips(index, opts).map(t => t.uid));
+
+  // best[k][st] = { arrSec, depSec, legs }
+  const best = Array.from({ length: MAX_ROUNDS + 1 }, () => new Array(N).fill(null));
+  const bestOverall = new Array(N).fill(Infinity);
+
+  function isBetter(cand, cur) {
+    if (!cur) return true;
+    if (cand.arrSec !== cur.arrSec) return cand.arrSec < cur.arrSec;
+    if (cand.depSec !== cur.depSec) return cand.depSec > cur.depSec; // 同着なら遅発（所要短）を優先
+    return cand.legs.length < cur.legs.length;
+  }
+
+  function relaxThrough(round, stateAtChange, trip) {
+    if (!trip.throughNextUid || !allowedSet.has(trip.throughNextUid)) return;
+    const nextTrip = index.tripByUid.get(trip.throughNextUid);
+    if (!nextTrip) return;
+    const boardPos = nextTrip.stopIdxByStation.get(trip.throughStation);
+    if (boardPos == null) return;
+    for (let j = boardPos + 1; j < nextTrip.stops.length; j++) {
+      const dst = nextTrip.stops[j].station;
+      if (stateAtChange.legs.some(l => l.fromStation === dst)) continue;
+      const leg2 = makeLeg(nextTrip, boardPos, j, true);
+      const cand = {
+        arrSec: leg2.arrSec,
+        depSec: stateAtChange.depSec,
+        legs: stateAtChange.legs.concat([leg2])
+      };
+      if (cand.arrSec <= bestOverall[dst] && isBetter(cand, best[round][dst])) {
+        best[round][dst] = cand;
+        bestOverall[dst] = Math.min(bestOverall[dst], cand.arrSec);
+      }
+    }
+  }
+
+  // Round 0: 直通（乗換0回）
+  for (const item of index.tripsAtStation[fromSt]) {
+    const trip = item.trip;
+    if (!allowedSet.has(trip.uid)) continue;
+    const board = trip.stops[item.stopPos];
+    if (board.depSec < startSec) continue;
+    for (let j = item.stopPos + 1; j < trip.stops.length; j++) {
+      const dst = trip.stops[j].station;
+      const leg = makeLeg(trip, item.stopPos, j, false);
+      const cand = { arrSec: leg.arrSec, depSec: leg.depSec, legs: [leg] };
+      if (isBetter(cand, best[0][dst])) {
+        best[0][dst] = cand;
+        bestOverall[dst] = Math.min(bestOverall[dst], cand.arrSec);
+      }
+      if (trip.throughStation === dst && trip.throughNextUid) {
+        relaxThrough(0, cand, trip);
+      }
+    }
+  }
+
+  // Round 1..MAX_ROUNDS: 乗換あり
+  for (let k = 1; k <= MAX_ROUNDS; k++) {
+    let updated = false;
+    for (let s = 0; s < N; s++) {
+      const prev = best[k - 1][s];
+      if (!prev || s === toSt) continue;
+      const minBoardSec = prev.arrSec + marginSec;
+      const lastTripUid = prev.legs[prev.legs.length - 1].trip.uid;
+      const visited = new Set(prev.legs.map(l => l.fromStation));
+      visited.add(s);
+
+      for (const item of index.tripsAtStation[s]) {
+        const trip = item.trip;
+        if (!allowedSet.has(trip.uid) || trip.uid === lastTripUid) continue;
+        const board = trip.stops[item.stopPos];
+        if (board.depSec < minBoardSec) continue;
+        // 既に目的地に着いている最速より明らかに遅い出発は枝刈り
+        if (board.depSec >= bestOverall[toSt]) continue;
+
+        for (let j = item.stopPos + 1; j < trip.stops.length; j++) {
+          const dst = trip.stops[j].station;
+          if (visited.has(dst)) continue;
+          const leg = makeLeg(trip, item.stopPos, j, false);
+          if (leg.arrSec > bestOverall[toSt] && dst !== toSt) continue;
+          const cand = {
+            arrSec: leg.arrSec,
+            depSec: prev.depSec,
+            legs: prev.legs.concat([leg])
+          };
+          if (leg.arrSec <= bestOverall[dst] && isBetter(cand, best[k][dst])) {
+            best[k][dst] = cand;
+            bestOverall[dst] = Math.min(bestOverall[dst], leg.arrSec);
+            updated = true;
+          }
+          if (trip.throughStation === dst && trip.throughNextUid) {
+            relaxThrough(k, cand, trip);
+          }
+        }
+      }
+    }
+    if (!updated) break;
+  }
+
+  const results = [];
+  for (let k = 0; k <= MAX_ROUNDS; k++) {
+    if (best[k][toSt]) {
+      results.push(buildRouteSummary(best[k][toSt].legs));
+    }
+  }
+  return results;
+}
+
+// 後ろ向きRAPTOR（到着時刻指定・終電）
+function runBackwardRaptor(index, fromSt, toSt, arriveBySec, opts) {
+  const N = index.stationCount;
+  const MAX_ROUNDS = 3;
+  const marginSec = opts.marginSec;
+  const allowedSet = new Set(getAllowedTrips(index, opts).map(t => t.uid));
+
+  // best[k][st] = { depSec, arrSec, legs } （stからtoStへ到達できる最も遅い出発）
+  const best = Array.from({ length: MAX_ROUNDS + 1 }, () => new Array(N).fill(null));
+  const bestOverall = new Array(N).fill(-Infinity);
+
+  function isBetter(cand, cur) {
+    if (!cur) return true;
+    if (cand.depSec !== cur.depSec) return cand.depSec > cur.depSec;
+    if (cand.arrSec !== cur.arrSec) return cand.arrSec < cur.arrSec; // 同発なら早着を優先
+    return cand.legs.length < cur.legs.length;
+  }
+
+  function relaxThroughBack(round, stateFromChange, trip) {
+    if (!trip.throughPrevUid || !allowedSet.has(trip.throughPrevUid)) return;
+    const prevTrip = index.tripByUid.get(trip.throughPrevUid);
+    if (!prevTrip) return;
+    const alightPos = prevTrip.stopIdxByStation.get(prevTrip.throughStation);
+    if (alightPos == null) return;
+    for (let i = 0; i < alightPos; i++) {
+      const src = prevTrip.stops[i].station;
+      if (stateFromChange.legs.some(l => l.toStation === src)) continue;
+      const leg1 = makeLeg(prevTrip, i, alightPos, false);
+      const nextLegs = stateFromChange.legs.map((l, idx) =>
+        idx === 0 ? Object.assign({}, l, { isThroughContinuation: true }) : l
+      );
+      const cand = {
+        depSec: leg1.depSec,
+        arrSec: stateFromChange.arrSec,
+        legs: [leg1].concat(nextLegs)
+      };
+      if (cand.depSec >= bestOverall[src] && isBetter(cand, best[round][src])) {
+        best[round][src] = cand;
+        bestOverall[src] = Math.max(bestOverall[src], cand.depSec);
+      }
+    }
+  }
+
+  // Round 0: 乗換0回で toSt に arriveBySec 以内に着く列車
+  for (const item of index.tripsAtStation[toSt]) {
+    const trip = item.trip;
+    if (!allowedSet.has(trip.uid)) continue;
+    const alight = trip.stops[item.stopPos];
+    if (alight.arrSec > arriveBySec) continue;
+    for (let i = 0; i < item.stopPos; i++) {
+      const src = trip.stops[i].station;
+      const leg = makeLeg(trip, i, item.stopPos, false);
+      const cand = { depSec: leg.depSec, arrSec: leg.arrSec, legs: [leg] };
+      if (isBetter(cand, best[0][src])) {
+        best[0][src] = cand;
+        bestOverall[src] = Math.max(bestOverall[src], cand.depSec);
+      }
+      if (trip.throughPrevUid && prevStationMatches(index, trip, src)) {
+        relaxThroughBack(0, cand, trip);
+      }
+    }
+  }
+
+  // Round 1..MAX_ROUNDS
+  for (let k = 1; k <= MAX_ROUNDS; k++) {
+    let updated = false;
+    for (let s = 0; s < N; s++) {
+      const next = best[k - 1][s];
+      if (!next || s === fromSt) continue;
+      const maxAlightSec = next.depSec - marginSec;
+      const firstNextUid = next.legs[0].trip.uid;
+      const visited = new Set(next.legs.map(l => l.toStation));
+      visited.add(s);
+
+      for (const item of index.tripsAtStation[s]) {
+        const trip = item.trip;
+        if (!allowedSet.has(trip.uid) || trip.uid === firstNextUid) continue;
+        const alight = trip.stops[item.stopPos];
+        if (alight.arrSec > maxAlightSec) continue;
+        if (alight.arrSec <= bestOverall[fromSt]) continue;
+
+        for (let i = 0; i < item.stopPos; i++) {
+          const src = trip.stops[i].station;
+          if (visited.has(src)) continue;
+          const leg = makeLeg(trip, i, item.stopPos, false);
+          if (leg.depSec < bestOverall[fromSt] && src !== fromSt) continue;
+          const cand = {
+            depSec: leg.depSec,
+            arrSec: next.arrSec,
+            legs: [leg].concat(next.legs)
+          };
+          if (leg.depSec >= bestOverall[src] && isBetter(cand, best[k][src])) {
+            best[k][src] = cand;
+            bestOverall[src] = Math.max(bestOverall[src], leg.depSec);
+            updated = true;
+          }
+          if (trip.throughPrevUid && prevStationMatches(index, trip, src)) {
+            relaxThroughBack(k, cand, trip);
+          }
+        }
+      }
+    }
+    if (!updated) break;
+  }
+
+  const results = [];
+  for (let k = 0; k <= MAX_ROUNDS; k++) {
+    if (best[k][fromSt]) {
+      results.push(buildRouteSummary(best[k][fromSt].legs));
+    }
+  }
+  return results;
+}
+
+function prevStationMatches(index, trip, srcStation) {
+  const prevTrip = index.tripByUid.get(trip.throughPrevUid);
+  return prevTrip && prevTrip.throughStation === srcStation;
+}
+
+function searchRoutes(fromSt, toSt, timeSec, mode, opts) {
+  const index = buildTimetableIndex(state.currentDia);
+  const allowedTrips = getAllowedTrips(index, opts);
+  const allowedByStation = Array.from({ length: index.stationCount }, () => []);
+  allowedTrips.forEach(trip => {
+    trip.stops.forEach((st, stopPos) => {
+      allowedByStation[st.station].push({ trip, stopPos });
+    });
+  });
+
+  const collected = new Map();
+  const addCandidate = r => {
+    const tightened = tightenRouteDepartures(r, allowedByStation, opts.marginSec);
+    const prev = collected.get(tightened.sig);
+    if (!prev || tightened.arrSec < prev.arrSec) {
+      collected.set(tightened.sig, tightened);
+    }
+  };
+
+  if (mode === 'depart' || mode === 'first') {
+    let cursor = mode === 'first' ? DAY_START_SEC : timeSec;
+    for (let iter = 0; iter < 4; iter++) {
+      const found = runForwardRaptor(index, fromSt, toSt, cursor, opts);
+      if (!found.length) break;
+      found.forEach(addCandidate);
+      const earliestDep = Math.min(...found.map(r => r.depSec));
+      const nextCursor = earliestDep + 60; // 1分進めて次の便も探索
+      if (nextCursor <= cursor || collected.size >= 6) break;
+      cursor = nextCursor;
+      if (mode === 'first' && iter >= 1) break;
+    }
+  } else {
+    let cursor = mode === 'last' ? (DAY_START_SEC + 86400) : timeSec;
+    for (let iter = 0; iter < 4; iter++) {
+      const found = runBackwardRaptor(index, fromSt, toSt, cursor, opts);
+      if (!found.length) break;
+      found.forEach(addCandidate);
+      const latestArr = Math.max(...found.map(r => r.arrSec));
+      const nextCursor = latestArr - 60; // 1分戻して前の便も探索
+      if (nextCursor >= cursor || collected.size >= 6) break;
+      cursor = nextCursor;
+      if (mode === 'last' && iter >= 1) break;
+    }
+  }
+
+  let routes = Array.from(collected.values());
+  // 完全に劣位な経路（出発が遅いか同じ && 到着が遅いか同じ && 乗換も多いか同じ）を除外
+  routes = routes.filter((a, i) => !routes.some((b, j) =>
+    i !== j &&
+    b.depSec >= a.depSec &&
+    b.arrSec <= a.arrSec &&
+    b.transfers <= a.transfers &&
+    (b.depSec > a.depSec || b.arrSec < a.arrSec || b.transfers < a.transfers)
+  ));
+
+  // 極端に時間帯が離れた経路（最速着から3時間超遅れ等）を除外して実用的な候補に絞る
+  if (routes.length > 1) {
+    if (mode === 'arrive' || mode === 'last') {
+      const latestDep = Math.max(...routes.map(r => r.depSec));
+      routes = routes.filter(r => r.depSec >= latestDep - 3 * 3600);
+    } else {
+      const earliestArr = Math.min(...routes.map(r => r.arrSec));
+      routes = routes.filter(r => r.arrSec <= earliestArr + 3 * 3600);
+    }
+  }
+
+  if (mode === 'arrive' || mode === 'last') {
+    routes.sort((a, b) => (b.depSec - a.depSec) || (a.arrSec - b.arrSec) || (a.transfers - b.transfers));
+  } else {
+    routes.sort((a, b) => (a.arrSec - b.arrSec) || (a.transfers - b.transfers) || (b.depSec - a.depSec));
+  }
+  return routes.slice(0, 5);
+}
+
+function initRouteControls(keepSelection) {
+  const stations = state.data.stations;
+  const fromSel = $('fromStation');
+  const toSel = $('toStation');
+  const prevFrom = fromSel.value;
+  const prevTo = toSel.value;
+
+  fromSel.innerHTML = '';
+  toSel.innerHTML = '';
+  const passengerIndices = [];
+  stations.forEach((st, idx) => {
+    if (!isPassengerStation(st)) return;
+    passengerIndices.push(idx);
+    const o1 = document.createElement('option');
+    o1.value = idx;
+    o1.textContent = st.name;
+    fromSel.appendChild(o1);
+
+    const o2 = document.createElement('option');
+    o2.value = idx;
+    o2.textContent = st.name;
+    toSel.appendChild(o2);
+  });
+
+  if (keepSelection && prevFrom !== '' && prevTo !== '') {
+    fromSel.value = prevFrom;
+    toSel.value = prevTo;
+  } else if (passengerIndices.length >= 2) {
+    fromSel.value = String(passengerIndices[0]); // 大路
+    toSel.value = String(passengerIndices[passengerIndices.length - 1]); // 館浜
+  }
+
+  routeState.cachedDiaIdx = -1;
+  routeState.cachedIndex = null;
+  if (!keepSelection) {
+    setDefaultRouteTime();
+  }
+  $('routeResultWrap').innerHTML = '';
+  $('routeStatusHint').textContent = '';
+}
+
+function setDefaultRouteTime() {
+  const now = new Date();
+  const hh = now.getHours();
+  const mm = now.getMinutes();
+  // 運行時間帯（05:00〜23:59）なら現在時刻、深夜早朝なら 08:00 を初期表示
+  if (hh >= 5 && hh <= 23) {
+    $('routeTime').value = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  } else {
+    $('routeTime').value = '08:00';
+  }
+}
+
+$('routeNowBtn').onclick = () => {
+  const now = new Date();
+  $('routeTime').value = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  if (routeState.mode === 'first' || routeState.mode === 'last') {
+    setRouteMode('depart');
+  }
+};
+
+function setRouteMode(mode) {
+  routeState.mode = mode;
+  document.querySelectorAll('#routeModeGroup .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  const disableTime = (mode === 'first' || mode === 'last');
+  $('routeTime').disabled = disableTime;
+  $('routeNowBtn').disabled = disableTime;
+}
+
+document.querySelectorAll('#routeModeGroup .seg-btn').forEach(btn => {
+  btn.onclick = () => setRouteMode(btn.dataset.mode);
+});
+
+$('swapStationBtn').onclick = () => {
+  const f = $('fromStation').value;
+  $('fromStation').value = $('toStation').value;
+  $('toStation').value = f;
+};
+
+function executeRouteSearch(overrideTimeSec) {
+  if (!state.data) return;
+  const fromSt = parseInt($('fromStation').value, 10);
+  const toSt = parseInt($('toStation').value, 10);
+  const wrap = $('routeResultWrap');
+
+  if (isNaN(fromSt) || isNaN(toSt)) return;
+  if (fromSt === toSt) {
+    wrap.innerHTML = '<div class="route-notice">出発駅と到着駅が同じです。別の駅を選択してください。</div>';
+    return;
+  }
+
+  const timeVal = $('routeTime').value || '08:00';
+  const timeSec = overrideTimeSec != null ? overrideTimeSec : parseTimeSec(timeVal);
+  const opts = {
+    marginSec: parseInt($('transferMargin').value, 10) * 60,
+    useLimited: $('useLimitedExpress').checked,
+    onlyImplemented: $('onlyImplemented').checked
+  };
+
+  const routes = searchRoutes(fromSt, toSt, timeSec, routeState.mode, opts);
+  routeState.lastRoutes = routes;
+  renderRouteResults(routes, fromSt, toSt, timeSec, routeState.mode);
+}
+
+$('routeSearchBtn').onclick = () => executeRouteSearch(null);
+
+function renderRouteResults(routes, fromSt, toSt, queryTimeSec, mode) {
+  const wrap = $('routeResultWrap');
+  const stations = state.data.stations;
+  const fromName = stations[fromSt]?.name || '';
+  const toName = stations[toSt]?.name || '';
+  const modeLabel = { depart: '出発', arrive: '到着', first: '始発', last: '終電' }[mode] || '出発';
+  const condText = (mode === 'first' || mode === 'last')
+    ? `${fromName} → ${toName}（${modeLabel}）`
+    : `${fromName} → ${toName}（${formatSecHM(queryTimeSec)} ${modeLabel}）`;
+
+  if (!routes.length) {
+    wrap.innerHTML = `<div class="route-notice">
+      <strong>${condText}</strong> に該当する経路が見つかりませんでした。<br>
+      時間帯や条件（「特急を使う」「実装済み列車(☆)のみ」など）を変更して再検索してください。
+    </div>`;
+    return;
+  }
+
+  const minDuration = Math.min(...routes.map(r => r.durationSec));
+  const minTransfers = Math.min(...routes.map(r => r.transfers));
+
+  let html = `<div class="route-toolbar">
+    <div class="muted"><strong>${condText}</strong> の検索結果（${routes.length}件）</div>
+    ${(mode === 'depart' || mode === 'arrive') ? `<div class="flex">
+      <button type="button" class="btn-subtle" id="routePrevBtn">◀ 1本前</button>
+      <button type="button" class="btn-subtle" id="routeNextBtn">1本後 ▶</button>
+    </div>` : ''}
+  </div>`;
+
+  routes.forEach((route, rIdx) => {
+    const badges = [];
+    if (route.durationSec === minDuration) badges.push('<span class="route-badge badge-fast">早い</span>');
+    if (route.transfers === 0) badges.push('<span class="route-badge badge-direct">乗換なし</span>');
+    else if (route.transfers === minTransfers) badges.push('<span class="route-badge badge-easy">乗換少</span>');
+    if (route.hasThrough) badges.push('<span class="route-badge badge-easy">直通・種別変更</span>');
+
+    const transferLabel = route.transfers === 0 ? '乗換なし' : `乗換 ${route.transfers}回`;
+    html += `<div class="route-item">
+      <div class="route-item-header">
+        <div>
+          <div class="route-times">経路${rIdx + 1}：${formatSecHM(route.depSec)}発 → ${formatSecHM(route.arrSec)}着</div>
+          <div class="route-meta">
+            <span>所要 <strong>${formatDurationMin(route.durationSec)}</strong></span>
+            <span>${transferLabel}</span>
+          </div>
+        </div>
+        <div class="route-badges">${badges.join('')}</div>
+      </div>
+      <div class="route-timeline">`;
+
+    route.legs.forEach((leg, lIdx) => {
+      const prevLeg = lIdx > 0 ? route.legs[lIdx - 1] : null;
+      const fromStName = stations[leg.fromStation]?.name || '';
+      const toStName = stations[leg.toStation]?.name || '';
+      const t = leg.trip.train;
+      const typeInfo = leg.trip.typeInfo;
+      const dirLabel = leg.trip.dir === 'up' ? '上り' : '下り';
+      const legDur = formatDurationMin(Math.max(0, leg.arrSec - leg.depSec));
+      const stopsId = `rtStops_${rIdx}_${lIdx}`;
+      const interStops = leg.stops.slice(1, -1);
+
+      if (lIdx === 0) {
+        html += `<div class="rt-station">
+          <span class="rt-dot terminal"></span>
+          <span class="rt-time">${leg.depText}</span>
+          <span class="rt-st-name">${fromStName}駅</span>
+          <span class="rt-st-sub">出発</span>
+        </div>`;
+      } else if (leg.isThroughContinuation) {
+        const waitSec = Math.max(0, leg.depSec - prevLeg.arrSec);
+        html += `<div class="rt-through-bar">↓ ${fromStName}駅で種別変更（乗換不要・停車 ${formatWaitMin(waitSec)}）</div>`;
+        html += `<div class="rt-station">
+          <span class="rt-dot through"></span>
+          <span class="rt-time">${leg.depText}</span>
+          <span class="rt-st-name">${fromStName}駅</span>
+          <span class="rt-st-sub">${prevLeg.arrText}着 / ${leg.depText}発</span>
+        </div>`;
+      } else {
+        const waitSec = Math.max(0, leg.depSec - prevLeg.arrSec);
+        html += `<div class="rt-transfer-bar">乗換（待ち ${formatWaitMin(waitSec)}）</div>`;
+        html += `<div class="rt-station">
+          <span class="rt-dot transfer"></span>
+          <span class="rt-time">${leg.depText}</span>
+          <span class="rt-st-name">${fromStName}駅</span>
+          <span class="rt-st-sub">${prevLeg.arrText}着 / ${leg.depText}発</span>
+        </div>`;
+      }
+
+      html += `<div class="rt-leg" style="border-left-color: ${typeInfo.color}">
+        <div class="rt-leg-box">
+          <div class="rt-leg-top">
+            <span class="type-badge" style="background:${typeInfo.color}">${typeInfo.name}</span>
+            <strong>${leg.trip.dest !== '–' ? leg.trip.dest + '行き' : ''}</strong>
+            <span class="muted">${t.number || ''} ${t.name || ''}（${dirLabel}）</span>
+            <div class="rt-leg-actions">
+              ${interStops.length > 0 ? `<button type="button" class="rt-mini-btn rt-toggle-stops" data-target="${stopsId}">途中${interStops.length}駅 ▾</button>` : ''}
+              <button type="button" class="rt-mini-btn rt-open-detail" data-ridx="${rIdx}" data-lidx="${lIdx}">列車詳細</button>
+            </div>
+          </div>
+          <div class="rt-leg-info">
+            <span>乗車 ${legDur}（${leg.stopCount}駅）</span>
+          </div>
+          ${interStops.length > 0 ? `<div id="${stopsId}" class="rt-stops-list hidden">
+            ${interStops.map(s => `<div class="rt-stop-row"><span>${s.depText || s.arrText}</span><span>${stations[s.station]?.name || ''}</span></div>`).join('')}
+          </div>` : ''}
+        </div>
+      </div>`;
+
+      if (lIdx === route.legs.length - 1) {
+        html += `<div class="rt-station">
+          <span class="rt-dot terminal"></span>
+          <span class="rt-time">${leg.arrText}</span>
+          <span class="rt-st-name">${toStName}駅</span>
+          <span class="rt-st-sub">到着</span>
+        </div>`;
+      }
+    });
+
+    html += `</div></div>`;
+  });
+
+  wrap.innerHTML = html;
+
+  // 途中停車駅トグル
+  wrap.querySelectorAll('.rt-toggle-stops').forEach(btn => {
+    btn.onclick = () => {
+      const target = $(btn.dataset.target);
+      if (!target) return;
+      const isHidden = target.classList.toggle('hidden');
+      btn.textContent = btn.textContent.replace(/[▾▴]/, isHidden ? '▾' : '▴');
+    };
+  });
+
+  // 列車詳細を開く
+  wrap.querySelectorAll('.rt-open-detail').forEach(btn => {
+    btn.onclick = () => {
+      const r = routeState.lastRoutes[parseInt(btn.dataset.ridx, 10)];
+      const leg = r && r.legs[parseInt(btn.dataset.lidx, 10)];
+      if (!leg) return;
+      state.returnTarget = 'route';
+      state.currentStation = leg.fromStation;
+      $('stationTitle').textContent = '列車詳細';
+      $('btnUp').classList.add('hidden');
+      $('btnDown').classList.add('hidden');
+      $('btnBack').textContent = '乗換案内へ戻る';
+      $('timetableWrap').innerHTML = '';
+      $('routeSection').classList.add('hidden');
+      $('stationCard').classList.add('hidden');
+      $('stationView').classList.remove('hidden');
+      showTrainDetail(leg.trip.train, leg.trip.dir);
+    };
+  });
+
+  // 1本前 / 1本後ボタン（運行間隔が広い区間でも確実に前後の便へ移動）
+  const prevBtn = $('routePrevBtn');
+  const nextBtn = $('routeNextBtn');
+  const currentOpts = {
+    marginSec: parseInt($('transferMargin').value, 10) * 60,
+    useLimited: $('useLimitedExpress').checked,
+    onlyImplemented: $('onlyImplemented').checked
+  };
+  if (prevBtn) {
+    prevBtn.onclick = () => {
+      if (mode === 'depart') {
+        const earlier = searchRoutes(fromSt, toSt, Math.max(DAY_START_SEC, routes[0].arrSec - 60), 'arrive', currentOpts)
+          .filter(r => r.depSec < routes[0].depSec);
+        const refSec = earlier.length ? earlier[0].depSec : Math.max(DAY_START_SEC, routes[0].depSec - 15 * 60);
+        $('routeTime').value = formatSecHM(refSec);
+        executeRouteSearch(refSec);
+      } else {
+        const refSec = Math.max(DAY_START_SEC, routes[0].arrSec - 60);
+        $('routeTime').value = formatSecHM(refSec);
+        executeRouteSearch(refSec);
+      }
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      if (mode === 'depart') {
+        const refSec = routes[0].depSec + 60;
+        $('routeTime').value = formatSecHM(refSec);
+        executeRouteSearch(refSec);
+      } else {
+        const later = searchRoutes(fromSt, toSt, routes[0].depSec + 60, 'depart', currentOpts)
+          .filter(r => r.arrSec > routes[0].arrSec);
+        const refSec = later.length ? later[0].arrSec : (routes[0].arrSec + 15 * 60);
+        $('routeTime').value = formatSecHM(refSec);
+        executeRouteSearch(refSec);
+      }
+    };
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
